@@ -1,0 +1,51 @@
+data:
+  name: "mnist"
+  img_ch: 1
+  img_size: 28
+  num_classes: 10
+  class_condition: true
+  num_workers: 1          # DPDM uses 1 (optional but recommended)
+
+diffusion:
+  timesteps: 1000
+  beta_start: 0.0001
+  beta_end: 0.02
+
+train:
+  lr1: 3e-4
+  lr2: 3e-4               # was 6e-4, match DPDM
+  batch_size1: 32
+  batch_size2: 4096
+  epochs1: 0
+  epochs2: 50
+  max_physical_batch_size: 32
+  num_noise_sample: 32
+  ema_rate: 0.999         # was 0.9999, match DPDM
+  ckpt_path: _workdir/pretrain/vanilla_<job-id>_fmnist_1205-17:18:23/checkpoints/ema_50.ckpt  # keep pretrain
+  seed: 0                 # was 42, match DPDM (optional but recommended)
+
+sample:
+  type: ddim
+  samplesteps: 50         # was 200, match DPDM
+  rho: 7.0                # was 1.0, match DPDM
+  batch_size: 256          # was 256, match DPDM snapshot/fid batch
+  guide_scale: 0.
+  seed: 0                 # was 42, match DPDM (optional but recommended)
+  stochastic: false       # ensure deterministic DDIM (eta=0), if supported
+  tmin: 0.002             # if your DDIM sampler supports EDM-style range
+  tmax: 80.0              # if your DDIM sampler supports EDM-style range
+
+model:
+  ch: 32
+  ch_mult: [1, 2, 2, ]
+  num_res_blocks: 2
+  dropout: 0.
+  attn: [4, ]
+
+dp:
+  accountant: "rdp"       # NEW: use Opacus accountant (try "prv" too if your src.opacus supports it)
+  max_grad_norm: 1.0      # was 0.01, match DPDM (utility; doesn't change eps for fixed sigma)
+  delta: 1e-5
+  epsilon: 10.0
+  S: 1000
+  sigma: 0.01          # keep fixed as requested

@@ -1,0 +1,15 @@
+__pycache__
+*.pyc
+
+_*
+_*/
+
+*.sh
+
+checkpoints/
+*err*.txt
+**/*err*.txt
+*.npz
+Baselines/
+data/
+experiments/data/dp-promise/data/cifar-10-python.tar.gz
